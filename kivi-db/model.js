@@ -20,6 +20,12 @@ function updateToDB(database, db, action) {
     }
 }
 
+/**
+ * Appends a formatted log entry to the specified database file.
+ *
+ * @param {string} db - The path to the database file where the log will be appended.
+ * @param {Array} arrQuery - An array containing the query data to be logged.
+ */
 function appendToLogQuery( db, arrQuery) {
     let validData = true;
     if (validData) {

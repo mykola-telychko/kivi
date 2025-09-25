@@ -48,11 +48,8 @@ if (process.argv.length < 3) {
 }
 
 // Access the command-line argument at index 2 (index 0 and 1 are reserved for node and script name)
-// remove first two elms 
-// const [, , ... queryArray ] = process.argv.slice(2);
+// remove first two elms // const [, , ... queryArray ] = process.argv.slice(2);
 const queryArray = process.argv.slice(2);
-
-
 let dbTXT;
 
 // console.log('KV:', message1, message2, message3);
@@ -60,6 +57,21 @@ let dbTXT;
 // handeQuery(queryArray);
 
 // get region telephone num 
+/**
+ * Handles different types of database queries such as READ, ADD, DELETE, and UPDATE.
+ *
+ * @param {Array} query - The query array containing the command and its parameters.
+ * @param {Array|Object} allItems - The collection of items (database) to operate on.
+ * @returns {Array|Object|undefined} Returns matching elements for READ queries, otherwise undefined.
+ *
+ * @throws {Error} Logs an error for unsupported query types.
+ *
+ * @example
+ * handeQuery(['READ', 'FROM', 'Ukraine'], allItems);
+ * handeQuery(['ADD', 'JohnDoe', '12345'], allItems);
+ * handeQuery(['DELETE', 'JohnDoe'], allItems);
+ * handeQuery(['UPDATE', 'JohnDoe', 'SET', 'number', '67890'], allItems);
+ */
 function handeQuery(query, allItems){
 
   switch (query[0]) {
