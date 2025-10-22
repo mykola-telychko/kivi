@@ -19,6 +19,25 @@ function generateRanKit(length) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+/**
+ * Generates an array of random strings by concatenating three randomly selected elements
+ * from the provided array for each generated string.
+ *
+ * Each generated string consists of exactly three elements sampled with replacement
+ * from the `elements` array and concatenated without any separator. Selection is uniform,
+ * so duplicate strings may appear in the result.
+ *
+ * @param {number} quantity - The number of random strings to generate (integer >= 0).
+ * @param {string[]} elements - Array of string elements to sample from; must be non-empty.
+ * @returns {string[]} An array of generated strings whose length equals `quantity`.
+ *
+ * @throws {TypeError} If `quantity` is not a number or `elements` is not an array of strings.
+ * @throws {RangeError} If `quantity` is negative or `elements` is an empty array.
+ *
+ * @example
+ * // Possible output: ['abc', 'xyz']
+ * genRandNames(2, ['a', 'b', 'c', 'x', 'y', 'z']);
+ */
 function genRandNames(quantity, elements) {
     const randomStrings = []; const elementsCount = elements.length;
   

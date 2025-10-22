@@ -26,6 +26,26 @@ function buildObjfromArrays(keys, values){
       return acc;
     }, {});
 }
+/**
+ * Filters an object's own enumerable properties by checking whether their string values start with a given prefix.
+ *
+ * Creates and returns a new plain object containing only the input object's own properties whose values
+ * start with `prefix`. When `prefix` is the string `'+1'`, an additional constraint requires matching values
+ * to have a length of exactly 12 characters (i.e. the value must both start with "+1" and be length 12).
+ *
+ * Notes:
+ * - Only own enumerable properties (obj.hasOwnProperty(key)) are considered.
+ * - The function expects property values to be strings. If a non-string value is encountered, calling
+ *   String.prototype.startsWith on it will throw a TypeError.
+ *
+ * @param {Record<string, string>} obj - Source object whose string values will be tested.
+ * @param {string} prefix - Prefix to match at the start of each value. If exactly '+1', matched values must also have length 12.
+ * @returns {Record<string, string>} A new object containing only the key/value pairs from `obj` that matched the criteria.
+ *
+ * @example
+ * // returns { a: '+11234567890' }
+ * filterObjectByValuePrefix({ a: '+11234567890', b: '123', c: '+198765' }, '+1');
+ */
 function filterObjectByValuePrefix(obj, prefix) {
     const filteredObj = {};
     for (const key in obj) {
