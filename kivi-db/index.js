@@ -8,7 +8,7 @@ const STORAGE_MAIN_PIPE = path.join(__dirname, '/store/storage.txt');
 const LOGS = path.join(__dirname, '/store/log.txt');
 
 const config = require('./config.json');
-const { 
+const {
         parseTxt,
         parseQuery,
         filterObjectByValuePrefix,
@@ -18,24 +18,29 @@ const {
         objectToStringPipe,
 } = require('./helpers');
 
-const { 
+const {
   analyzeDbResponse,
 } = require('./notifications');
 
-const { 
+const {
   selectOnKeyOrVal,
   findRemove,
 } = require('./queries');
 
-const { 
+const {
   validateUsrAnsTel,
 } = require('./validators');
 
-const { 
+const {
   updateToDB,
 } = require('./model');
 
-const { 
+const {
+  analyzeDbIntegrity,
+  printIntegrityReport,
+} = require('./analyzer-doctor');
+
+const {
   loggingQueries,
 } = require('./Logger');
 
@@ -56,7 +61,7 @@ let dbTXT;
 // console.log('KV:', queryArray);
 // handeQuery(queryArray);
 
-// get region telephone num 
+// get region telephone num
 /**
  * Handles different types of database queries such as READ, ADD, DELETE, and UPDATE.
  *
@@ -81,7 +86,7 @@ function handeQuery(query, allItems){
       let matchingElements;
 
       if ( code ) {
-          // get country code NUM on countryName 
+          // get country code NUM on countryName
           matchingElements = selectOnCountry(allItems, code);
       } else {
               // -------- KEY/VAL -- start
@@ -102,7 +107,7 @@ function handeQuery(query, allItems){
                   console.log('Receive num::', analyzeDbResponse(usrItem));
 
               }
-        
+
               // node .\index.js READ FROM 'HrytsenkoOlhaNina'
               //-------- KEY/VAL -- end
       }
@@ -110,7 +115,7 @@ function handeQuery(query, allItems){
       // console.log( query );
 
       return matchingElements;
-      // read from db 
+      // read from db
       break;
 
     // case "CREATE":
@@ -120,7 +125,7 @@ function handeQuery(query, allItems){
       break;
 
     case "DELETE":
-      // validate query here or upper 
+      // validate query here or upper
       const delRes = findRemove(allItems, query[1]);
       break;
 
@@ -133,6 +138,10 @@ function handeQuery(query, allItems){
           // if remove succes else : add new usr and num
           arrUpdateArgs.shift();
           addUser(allItems, query);
+      break;
+
+    case "CHECK":
+      printIntegrityReport(analyzeDbIntegrity(STORAGE_MAIN_PIPE, STORAGE_UPDATE));
       break;
 
     default: console.error("Error!");
@@ -151,7 +160,7 @@ function readDbJSON(callback) {
        try {
           //  dbJSON = JSON.parse(data); callback(dbJSON);
           // https://github.com/mykola-telychko/assistant-js
-          obj3Level = parseTxt(data); 
+          obj3Level = parseTxt(data);
 
 
 
@@ -164,18 +173,22 @@ function readDbJSON(callback) {
 
 
               // -------- COUNTRY --- start
-              // obj3Level = parseTxt(data); 
+              // obj3Level = parseTxt(data);
               let TMPqryArr = queryArray;
               // let usrNumParam = queryArray.pop();
               // let usrItem = selectName(usrNumParam, 'key', obj3Level.main);
               // regexp for detected name or number -updateObjectItem
-              // get only REGION nums 
-              // All-data -> apply query -> result obj 
+              // get only REGION nums
+              // All-data -> apply query -> result obj
               //  console.log('txt::', obj3Level.main);
               // console.log('txt::', usrItem);
               console.log('query-body::', TMPqryArr);
               let res = handeQuery(TMPqryArr, obj3Level)
               console.log('simpleSelectRegion::', res);
+
+              if (TMPqryArr[0] !== 'CHECK') {
+                  printIntegrityReport(analyzeDbIntegrity(STORAGE_MAIN_PIPE, STORAGE_UPDATE));
+              }
               // handeQuery(queryArray, obj3Level)
               callback(dbTXT);// get variable outer ,
               // -------- COUNTRY --- end
@@ -199,7 +212,7 @@ if ( mod == 'select' ) {
 // txt -> obj //
 
 
-// HELPERS -- start 
+// HELPERS -- start
 function buildTable(keys, values){
   const tableData = [];
   for (let i = 0; i < Math.max(keys.length, values.length); i++) {
@@ -227,14 +240,14 @@ function addNewUsrToList(object, values) {
   }
   return object;
 }
-// HELPERS -- end 
+// HELPERS -- end
 
-// QUERIES LIST 
+// QUERIES LIST
 
 function addUser( allObj, argsArr ) {
-  // validate usr and telnum 
+  // validate usr and telnum
   let valid = validateUsrAnsTel(argsArr);
-  
+
   if ( valid ) {
     let newList = addNewUsrToList(allObj.main, argsArr);
     // console.error('new val', newList);
@@ -251,12 +264,12 @@ function getUser(){
 
 }
 // function validateUsrAnsTel(argsArr){
-//   // add to config OBJ with all reg exp 
+//   // add to config OBJ with all reg exp
 //   const telNumPattern1 = /^\+\d{11}$/;
 //   const telNumPattern2 = /^\+\d{12}$/;
 
 //   // console.log(telNumPattern1.test(argsArr[1]) ||
-//   //             telNumPattern2.test(argsArr[1]) ); 
+//   //             telNumPattern2.test(argsArr[1]) );
 
 //   // if(validUsr && validTel) true ;
 //   return telNumPattern1.test(argsArr[1]) ||
